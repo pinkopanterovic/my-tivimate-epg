@@ -1,0 +1,29 @@
+name: Update EPG
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install beautifulsoup4
+      - name: Run EPG scraper
+        run: python scraper.py
+      - name: Commit and push epg.xml
+        run: |
+          git config --global user.name "EPG Bot"
+          git config --global user.email "bot@github.com"
+          git add epg.xml
+          git commit -m "Update EPG" || exit 0
+          git push
